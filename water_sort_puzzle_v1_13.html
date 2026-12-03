@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101a2a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Water Sort Puzzle — organize as cores e complete cada fase.">
+<title>Water Sort Puzzle v1.13</title>
+<style>
+:root{
+  --bg0:#09111e;--bg1:#14243a;--panel:rgba(18,34,54,.78);
+  --line:rgba(210,232,255,.16);--text:#eef6ff;--muted:#9eb1c9;
+  --gold:#f5c979;--cyan:#7ee7f2;--tube-w:clamp(48px,11vw,66px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text)}
+body{
+  min-height:100svh;overflow-x:hidden;
+  background:radial-gradient(ellipse at 50% -15%,#35577b 0%,transparent 45%),
+    radial-gradient(circle at 12% 65%,rgba(36,116,145,.16),transparent 30%),
+    linear-gradient(155deg,var(--bg1),var(--bg0) 72%);
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;
+ background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:38px 38px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{width:min(100%,760px);min-height:100svh;margin:auto;padding: max(18px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#effcff,#8bc6df 48%,#32617e);box-shadow:inset 0 2px 5px #fff9,0 7px 22px #0007;display:grid;place-items:center;color:#12304a;font-size:23px}
+.brand h1{font-size:clamp(17px,4vw,22px);letter-spacing:.04em;margin:0;font-weight:800}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.22em;text-transform:uppercase;margin-top:2px}
+.sound{border:1px solid var(--line);background:var(--panel);width:42px;height:42px;border-radius:14px;font-size:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:24px 0 15px}
+.stat{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:15px;padding:10px 12px;box-shadow:0 8px 22px #0002}
+.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em}
+.stat strong{font-size:19px;display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+.progress-wrap{height:5px;background:#ffffff16;border-radius:9px;overflow:hidden;margin:0 2px 24px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#70dbe7,#f4d18a);border-radius:9px;transition:width .3s}
+.game-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.game-head h2{font-size:16px;margin:0;font-weight:650}
+.game-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.pill{font-size:11px;padding:6px 10px;border:1px solid #f5c97955;border-radius:30px;color:var(--gold);background:#f5c97912}
+.board{flex:1;min-height:310px;display:flex;align-content:center;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(17px,4vw,28px) clamp(12px,3.5vw,24px);padding:25px 4px 28px;position:relative}
+.tube-slot{width:var(--tube-w);height:clamp(156px,39vw,190px);display:flex;align-items:flex-end;justify-content:center;position:relative}
+.tube{width:100%;height:100%;border:2px solid rgba(224,246,255,.62);border-top:0;border-radius:5px 5px 21px 21px;position:relative;overflow:hidden;cursor:pointer;
+ background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.025) 28%,rgba(255,255,255,.04) 72%,rgba(255,255,255,.19));
+ box-shadow:inset 7px 0 10px #ffffff13,inset -6px 0 10px #0002,0 13px 22px #0005;
+ transform:translateZ(0);transition:transform .2s,border-color .2s,filter .2s}
+.tube:before{content:"";position:absolute;z-index:3;top:0;left:-2px;right:-2px;height:8px;border:2px solid rgba(234,249,255,.75);border-radius:50%;background:linear-gradient(90deg,#dffaff55,#fff9,#8fc7df55);box-shadow:0 2px 5px #0005}
+.tube:after{content:"";position:absolute;z-index:2;top:13px;bottom:8px;left:7px;width:5px;border-radius:9px;background:linear-gradient(180deg,#fff8,transparent);opacity:.6;pointer-events:none}
+.tube.selected{transform:translateY(-13px);border-color:var(--gold);filter:drop-shadow(0 0 9px #f5c97966)}
+.tube.invalid{animation:shake .25s}
+.liquid-stack{position:absolute;inset:8px 3px 3px;display:flex;flex-direction:column-reverse;overflow:hidden;border-radius:2px 2px 16px 16px}
+.liquid{height:25%;width:100%;position:relative;flex:none;transition:height .25s}
+.liquid:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;border-radius:50%;background:linear-gradient(180deg,#ffffff8c,#ffffff18);opacity:.75}
+.liquid:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff3,transparent 25%,#0001 75%,#fff2)}
+.tube-slot.empty-hint .tube{border-color:var(--cyan)}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:4px 0 15px}
+.action{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#263c56,#15263c);padding:12px 5px;min-height:67px;box-shadow:0 6px 15px #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:transform .15s,filter .15s}
+.action:active{transform:scale(.96)}
+.action:disabled{opacity:.35;cursor:not-allowed}
+.action .ico{font-size:19px;line-height:1}
+.action span:last-child{font-size:10px;color:#d5e3f2}
+.action.primary{background:linear-gradient(145deg,#e5c17c,#9c7138);color:#1a2633;border-color:#ffdfa1}
+.action.primary span:last-child{color:#1a2633;font-weight:700}
+.message{min-height:21px;text-align:center;color:var(--muted);font-size:12px;margin-bottom:10px}
+.footer{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;color:#7890aa;font-size:10px}
+.modal-backdrop{position:fixed;inset:0;background:#020711c9;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,360px);border:1px solid #ffffff2b;border-radius:24px;padding:25px;background:linear-gradient(145deg,#203a55,#101d30);box-shadow:0 25px 80px #000a;text-align:center}
+.modal .trophy{font-size:42px}
+.modal h2{margin:8px 0;font-size:24px}
+.modal p{color:var(--muted);font-size:13px;line-height:1.5}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions button{flex:1;border:1px solid var(--line);border-radius:13px;padding:12px;background:#ffffff10}
+.modal-actions .gold{background:linear-gradient(145deg,#f1d18e,#b78343);color:#172334;font-weight:800}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes pour{0%{transform:translateY(-9px)}100%{transform:translateY(0)}}
+@media(max-width:390px){.app{padding-left:12px;padding-right:12px}.stats{margin-top:18px}.board{gap:17px 12px}.controls{gap:6px}.action{min-height:62px}}
+@media(min-height:850px){.board{padding-top:45px;padding-bottom:45px}.tube-slot{height:195px}}
+
+/* ===== Bloco A: acabamento visual ===== */
+.tube{transform-origin:50% 100%;box-shadow:inset 7px 0 10px #ffffff13,inset -6px 0 10px #0002,inset 0 -14px 16px #0a1a2a55,0 13px 22px #0005}
+.tube.pour-r{transform:rotate(34deg)}
+.tube.pour-l{transform:rotate(-34deg)}
+.tube.selected{animation:selPulse 1.6s ease-in-out infinite}
+@keyframes selPulse{0%,100%{filter:drop-shadow(0 0 6px #f5c97955)}50%{filter:drop-shadow(0 0 15px #f5c979bb)}}
+.glass-bottom{position:absolute;left:3px;right:3px;bottom:0;height:16px;border-radius:0 0 18px 18px;background:linear-gradient(180deg,transparent,#ffffff1e);pointer-events:none;z-index:1}
+.liquid.surface:before{background:linear-gradient(90deg,#ffffff00 0%,#ffffffb0 50%,#ffffff00 100%);background-size:60% 100%;background-repeat:no-repeat;animation:shimmer 2.8s linear infinite}
+@keyframes shimmer{from{background-position:-60% 0}to{background-position:160% 0}}
+.ring{position:absolute;left:50%;top:0;width:100%;height:10px;margin-left:-50%;border-radius:50%;border:1.5px solid #ffffffb0;pointer-events:none;animation:ring .65s ease-out forwards}
+@keyframes ring{0%{transform:scaleX(.35);opacity:0}25%{opacity:.9}100%{transform:scaleX(1.05);opacity:0}}
+.tube.invalid{animation:shake .25s}
+.stream{position:absolute;height:6px;margin-top:-3px;border-radius:6px;transform-origin:0 50%;pointer-events:none;z-index:6;opacity:0;animation:streamIn .18s ease-out forwards;box-shadow:0 0 8px #ffffff55}
+@keyframes streamIn{to{opacity:.95}}
+.board{position:relative}
+.board.enter{animation:boardIn .45s ease-out}
+@keyframes boardIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.modal-backdrop.show{animation:fadeIn .25s ease-out}
+.modal-backdrop.show .modal{animation:pop .42s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+.modal .trophy{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.confetti{position:fixed;top:-14px;width:8px;height:13px;border-radius:2px;pointer-events:none;animation-name:fall;animation-timing-function:cubic-bezier(.25,.6,.4,1);animation-fill-mode:forwards}
+@keyframes fall{to{transform:translate3d(var(--dx,0px),108vh,0) rotate(540deg);opacity:.9}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+[hidden]{display:none!important}
+.screen{min-height:100svh}
+.menu-hero{text-align:center;margin:44px 0 30px}
+.logo.big{width:80px;height:80px;margin:0 auto 14px;border-radius:24px;font-size:40px}
+.menu-hero h1{margin:0;font-size:28px;letter-spacing:.08em;font-weight:800}
+.menu-hero small{color:var(--muted);font-size:11px;letter-spacing:.3em;text-transform:uppercase}
+.menu-btns{display:flex;flex-direction:column;gap:11px;max-width:340px;width:100%;margin:0 auto}
+.menu-btn{border:1px solid var(--line);border-radius:16px;padding:15px;background:linear-gradient(145deg,#263c56,#15263c);font-size:16px;font-weight:600;box-shadow:0 6px 15px #0003;transition:transform .15s}
+.menu-btn:active{transform:scale(.97)}
+.menu-btn:disabled{opacity:.4;cursor:not-allowed}
+.menu-btn.primary{background:linear-gradient(145deg,#e5c17c,#9c7138);color:#1a2633;font-weight:800;border-color:#ffdfa1}
+.menu-btns .footer{margin-top:18px}
+.sub-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 18px}
+.sub-head h2{margin:0;font-size:18px}
+.spacer{width:70px}
+.back{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;font-size:13px}
+.note{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px}
+.levels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:9px}
+.lvl{border:1px solid var(--line);border-radius:14px;padding:9px 4px;background:linear-gradient(145deg,#263c56,#15263c);display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text)}
+.lvl strong{font-size:17px}
+.lvl small{font-size:10px;color:var(--gold);letter-spacing:.05em}
+.lvl:disabled{opacity:.35;cursor:not-allowed}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stats-grid .stat strong{font-size:22px}
+.ach-list{display:flex;flex-direction:column;gap:9px}
+.ach{border:1px solid var(--line);border-radius:15px;padding:12px 14px;background:var(--panel);opacity:.5}
+.ach.on{opacity:1;border-color:#f5c97977}
+.ach strong{display:block;font-size:15px}
+.ach small{color:var(--muted);font-size:12px}
+.setting-list{display:flex;flex-direction:column;gap:10px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:15px;padding:13px 14px;background:var(--panel)}
+.setting-row strong{display:block}
+.setting-row small{color:var(--muted);font-size:12px;display:block;margin-top:2px}
+.toggle{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#ffffff12;min-width:96px;font-size:13px}
+.toggle.on{background:linear-gradient(145deg,#e5c17c,#9c7138);color:#1a2633;font-weight:700}
+.setting-row.danger .toggle{border-color:#ef456466;color:#ffb3c0}
+.top-actions{display:flex;gap:8px}
+.help-text p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 12px}
+.help-text strong{color:var(--text)}
+.modal-actions.stack{flex-direction:column}
+.modal-actions.three button{font-size:13px;padding:11px 6px}
+
+.section-title{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 9px}
+.wallet{font-size:34px;font-weight:800;text-align:center;color:var(--gold);margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.card{border:1px solid var(--line);border-radius:15px;padding:13px 14px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+.card .menu-btn{max-width:none}
+.ach.item{opacity:1}
+.ach .mini{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:#ffffff14;font-size:12px}
+.ach .mini:disabled{opacity:.4;cursor:not-allowed}
+.ledger-row{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.plus{color:#7fe0b0}
+.minus{color:#ff9aaa}
+
+input[type=range]{width:55%;accent-color:#e5c17c}
+
+/* ===== Personalização (Bloco J) ===== */
+body.tube-frost .tube{background:linear-gradient(90deg,rgba(255,255,255,.38),rgba(255,255,255,.14) 30%,rgba(255,255,255,.22) 70%,rgba(255,255,255,.42));border-color:rgba(255,255,255,.85)}
+body.tube-crystal .tube{border-color:#9fe9ff;border-radius:8px 8px 26px 26px;box-shadow:inset 0 0 16px #bff6ff55,inset -6px 0 10px #0002,0 13px 22px #0005}
+body.bg-dawn{--bg0:#2a0f2e;--bg1:#5a2a5e}
+body.bg-slate{--bg0:#171b20;--bg1:#34404e}
+body.liq-glossy .liquid:after{background:linear-gradient(90deg,#fff6,transparent 22%,#0001 70%,#fff4)}
+body.liq-glossy .liquid.surface:before{opacity:1}
+body.accent-cyan{--gold:#7ee7f2}
+body.light{--bg0:#e9f1fb;--bg1:#f7fbff;--panel:rgba(255,255,255,.85);--line:rgba(20,40,70,.16);--text:#14243a;--muted:#4f6480;--gold:#b5770f}
+body.light .modal{background:linear-gradient(145deg,#ffffff,#e7f0fa);color:var(--text)}
+body.light .modal p{color:var(--muted)}
+body.light .action,body.light .menu-btn,body.light .lvl,body.light .stat{background:linear-gradient(145deg,#ffffff,#dde8f5);color:#14243a}
+body.light .action span:last-child{color:#14243a}
+body.light .menu-btn.primary{color:#1a2633}
+body.light .modal-actions button{color:#14243a;background:#ffffff}
+body.light .logo{color:#fff}
+body.light .footer{color:#4f6480}
+</style>
+</head>
+<body>
+<main class="app screen" id="menuScreen">
+  <header class="menu-hero">
+    <div class="logo big">◈</div>
+    <h1>WATER SORT</h1>
+    <small>liquid puzzle</small>
+  </header>
+  <nav class="menu-btns">
+    <button class="menu-btn primary" id="playBtn">Jogar</button>
+    <button class="menu-btn" id="continueBtn" disabled>Continuar</button>
+    <button class="menu-btn" data-go="levels">Fases</button>
+    <button class="menu-btn" data-go="challenges">Desafios</button>
+    <button class="menu-btn" data-go="coins">Moedas e loja</button>
+    <button class="menu-btn" data-go="customize">Personalizar</button>
+    <button class="menu-btn" data-go="ach">Conquistas</button>
+    <button class="menu-btn" data-go="stats">Estatísticas</button>
+    <button class="menu-btn" data-go="settings">Configurações</button>
+    <button class="menu-btn" data-go="help">Como jogar</button>
+  </nav>
+  <p class="note" id="saveNote" hidden></p>
+  <footer class="footer"><span>Versão 1.13</span></footer>
+</main>
+
+<main class="app screen" id="levelsScreen" hidden>
+  <header class="sub-head"><button class="back" data-go="menu">‹ Menu</button><h2>Fases</h2><span class="spacer"></span></header>
+  <p class="note">Fases concluídas podem ser repetidas. As estrelas mostram a qualidade de cada vitória.</p>
+  <section class="levels-grid" id="levelsGrid" aria-label="Lista de fases"></section>
+</main>
+
+<main class="app screen" id="statsScreen" hidden>
+  <header class="sub-head"><button class="back" data-go="menu">‹ Menu</button><h2>Estatísticas</h2><span class="spacer"></span></header>
+  <section class="stats-grid" id="statsGrid"></section>
+</main>
+
+<main class="app screen" id="achScreen" hidden>
+  <header class="sub-head"><button class="back" data-go="menu">‹ Menu</button><h2>Conquistas</h2><span class="spacer"></span></header>
+  <section class="ach-list" id="achList"></section>
+</main>
+
+<main class="app screen" id="settingsScreen" hidden>
+  <header class="sub-head"><button class="back" data-go="menu">‹ Menu</button><h2>Configurações</h2><span class="spacer"></span></header>
+  <section class="setting-list">
+    <div class="setting-row"><div><strong>Efeitos sonoros</strong><small>Sons de toque e de vitória</small></div><button class="toggle" id="soundToggle" aria-pressed="true">Ligado</button></div>
+    <div class="setting-row"><div><strong>Vibração</strong><small>Pequenos toques ao errar e ao vencer</small></div><button class="toggle" id="vibToggle" aria-pressed="true">Ligado</button></div>
+    <div class="setting-row"><div><strong>Música ambiente</strong><small>Trilha suave em loop, desligada por padrão</small></div><button class="toggle" id="musicToggle" aria-pressed="false">Desligada</button></div>
+    <div class="setting-row"><div><strong>Volume dos efeitos</strong></div><input type="range" id="sfxVol" min="0" max="10" step="1" aria-label="Volume dos efeitos"></div>
+    <div class="setting-row"><div><strong>Volume da música</strong></div><input type="range" id="musicVol" min="0" max="10" step="1" aria-label="Volume da música"></div>
+    <div class="setting-row"><div><strong>Créditos e privacidade</strong><small>Quem fez o jogo e como seus dados são usados</small></div><button class="toggle" data-go="credits">Ver</button></div>
+    <div class="setting-row danger"><div><strong>Apagar progresso</strong><small>Remove fases, estrelas e moedas</small></div><button class="toggle" id="eraseBtn">Apagar</button></div>
+  </section>
+</main>
+
+<main class="app screen" id="creditsScreen" hidden>
+  <header class="sub-head"><button class="back" data-go="settings">‹ Configurações</button><h2>Créditos</h2><span class="spacer"></span></header>
+  <section class="help-text">
+    <p><strong>Water Sort Puzzle</strong>, versão 1.13.</p>
+    <p><strong>Desenvolvimento:</strong> projeto próprio, feito em HTML, CSS e JavaScript puro, sem bibliotecas externas.</p>
+    <p><strong>Sons e música:</strong> gerados pelo próprio jogo, sem arquivos de áudio de terceiros.</p>
+    <p><strong>Privacidade:</strong> o jogo não tem conta, não envia dados para servidores e não usa anúncios. Seu progresso fica salvo somente no seu aparelho, no armazenamento do navegador. Apagar o progresso nas configurações remove esses dados. Veja também o arquivo PRIVACIDADE.md que acompanha o jogo.</p>
+  </section>
+</main>
+
+<main class="app screen" id="helpScreen" hidden>
+  <header class="sub-head"><button class="back" data-go="back">‹ Voltar</button><h2>Como jogar</h2><span class="spacer"></span></header>
+  <section class="help-text">
+    <p><strong>Objetivo.</strong> Organize as cores para que cada tubo tenha uma única cor.</p>
+    <p><strong>Jogar.</strong> Toque em um tubo para selecioná-lo e depois toque no destino. Você só pode despejar líquido em um tubo vazio ou em um tubo cujo topo tenha a mesma cor.</p>
+    <p><strong>Desfazer.</strong> Volta o último movimento. Moedas gastas em dicas não voltam, mas o tubo extra é reembolsado se você desfizer a jogada que o criou.</p>
+    <p><strong>Dica.</strong> Custa 5 moedas e mostra um movimento útil, sem revelar a solução inteira.</p>
+    <p><strong>Tubo extra.</strong> Custa 10 moedas e pode ser usado uma vez por fase.</p>
+    <p><strong>Estrelas.</strong> ★★★ para poucos movimentos, ★★ para um pouco mais, ★ para as demais vitórias.</p>
+    <p><strong>Fases especiais.</strong> A cada 10 fases aparece um desafio marcado com ⚑, com mais cores, embaralhamento maior e recompensa 50% maior.</p>
+    <p><strong>Dificuldade.</strong> Cores novas entram aos poucos, até 14 cores por fase. Mais cores significa mais tubos.</p>
+    <p><strong>Recompensas.</strong> Cada fase paga moedas uma única vez, mesmo que você a repita. Vencer com menos movimentos rende mais.</p>
+    <p><strong>Moedas.</strong> Ganhe moedas vencendo fases, na recompensa diária e nas missões. Compre dicas e tubos extras na loja; eles são usados antes das moedas.</p>
+    <p><strong>Progresso.</strong> O jogo salva sozinho. Ao reabrir a página, a fase em andamento é retomada.</p>
+  </section>
+</main>
+
+<main class="app screen" id="customizeScreen" hidden>
+  <header class="sub-head"><button class="back" data-go="menu">‹ Menu</button><h2>Personalizar</h2><span class="spacer"></span></header>
+  <div class="setting-row"><div><strong>Tema claro</strong><small>Fundo claro com textos escuros</small></div><button class="toggle" id="themeToggle" aria-pressed="false">Escuro</button></div>
+  <div id="cosmeticList"></div>
+</main>
+
+<main class="app screen" id="challengesScreen" hidden>
+  <header class="sub-head"><button class="back" data-go="menu">‹ Menu</button><h2>Desafios</h2><span class="spacer"></span></header>
+  <p class="section-title">Desafio do dia</p>
+  <div class="card"><span class="note" id="dailyStatus"></span><button class="menu-btn primary" id="dailyPlayBtn">Jogar desafio de hoje</button></div>
+  <p class="section-title">Sequência</p>
+  <div class="card"><span id="streakDays">Dias jogados seguidos: 0</span><span class="note">Jogue pelo menos uma partida por dia. Bônus aos 3 e aos 7 dias.</span></div>
+  <p class="section-title">Missões da semana</p>
+  <section class="ach-list" id="weeklyList"></section>
+</main>
+
+<main class="app screen" id="coinsScreen" hidden>
+  <header class="sub-head"><button class="back" data-go="menu">‹ Menu</button><h2>Moedas e loja</h2><span class="spacer"></span></header>
+  <div class="wallet" id="walletBalance">30</div>
+  <p class="section-title">Recompensa diária</p>
+  <div class="card"><span class="note" id="streakLabel">Sequência: 0 dia(s)</span><button class="menu-btn primary" id="dailyBtn">Receber recompensa</button></div>
+  <p class="section-title">Missões de hoje</p>
+  <section class="ach-list" id="missionList"></section>
+  <p class="section-title">Loja</p>
+  <section class="ach-list" id="shopList"></section>
+  <p class="section-title">Histórico de moedas</p>
+  <section id="ledgerList"></section>
+</main>
+
+<main class="app screen" id="gameScreen" hidden>
+  <header class="topbar">
+    <div class="brand"><div class="logo">◈</div><div><h1>WATER SORT</h1><small>liquid puzzle</small></div></div>
+    <div class="top-actions">
+      <button class="sound" id="pauseBtn" aria-label="Pausar">❚❚</button>
+      <button class="sound" id="soundBtn" aria-label="Ativar ou desativar som">🔊</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Estatísticas da fase">
+    <div class="stat"><span>Fase</span><strong id="levelLabel">01</strong></div>
+    <div class="stat"><span>Movimentos</span><strong id="movesLabel">0</strong></div>
+    <div class="stat"><span>Moedas</span><strong id="coinsLabel">30</strong></div>
+  </section>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+
+  <section class="game-head">
+    <div><h2 id="goalTitle">Organize as cores</h2><p id="goalText">Separe cada cor em um único tubo.</p></div>
+    <div class="pill" id="difficulty">INICIANTE</div>
+  </section>
+
+  <section class="board" id="board" aria-label="Tabuleiro do jogo"></section>
+
+  <div class="message" id="message" aria-live="polite">Toque em um tubo e depois escolha o destino.</div>
+
+  <section class="controls">
+    <button class="action" id="undoBtn"><span class="ico">↶</span><span>Desfazer</span></button>
+    <button class="action" id="hintBtn"><span class="ico">✦</span><span id="hintLabel">Dica · 5</span></button>
+    <button class="action" id="addBtn"><span class="ico">＋</span><span id="addLabel">Tubo · 10</span></button>
+    <button class="action primary" id="resetBtn"><span class="ico">⟳</span><span>Reiniciar</span></button>
+  </section>
+  <footer class="footer"><span>Toque para selecionar</span><span>•</span><span>Complete os tubos para vencer</span></footer>
+</main>
+
+<div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="modal">
+    <div class="trophy">🏆</div><h2 id="winTitle">Fase concluída!</h2>
+    <p id="winText">Todas as cores foram organizadas.</p>
+    <div class="modal-actions three"><button id="menuFromWin">Menu</button><button id="stayBtn">Ficar</button><button class="gold" id="nextBtn">Próxima</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="modal">
+    <h2 id="pauseTitle">Pausa</h2>
+    <p>O tempo e os movimentos estão parados.</p>
+    <div class="modal-actions stack">
+      <button class="gold" id="pauseContinue">Continuar</button>
+      <button id="pauseRestart">Reiniciar fase</button>
+      <button id="pauseHelp">Como jogar</button>
+      <button id="pauseMenu">Sair para o menu</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const COLORS = [
+    {name:"Rubi",hex:"#ef4564",light:"#ff9aaa",dark:"#a51d3b"},
+    {name:"Oceano",hex:"#318de0",light:"#8fd3ff",dark:"#15518f"},
+    {name:"Esmeralda",hex:"#22b887",light:"#8af2c7",dark:"#087653"},
+    {name:"Âmbar",hex:"#f0a52f",light:"#ffe09a",dark:"#a85d10"},
+    {name:"Ametista",hex:"#9863df",light:"#d6b5ff",dark:"#59319a"},
+    {name:"Turquesa",hex:"#28c5cf",light:"#a3f8f4",dark:"#087d91"},
+    {name:"Rosa",hex:"#ec70b5",light:"#ffc4e5",dark:"#a83b7b"},
+    {name:"Lima",hex:"#a5c943",light:"#e2f99a",dark:"#63831d"},
+    {name:"Safira",hex:"#5368d9",light:"#aab9ff",dark:"#29358d"},
+    {name:"Coral",hex:"#ed7951",light:"#ffc1a3",dark:"#a63f2b"},
+    {name:"Ouro",hex:"#e8c547",light:"#fff1a8",dark:"#9c7d17"},
+    {name:"Grafite",hex:"#6b7a8f",light:"#b8c6d8",dark:"#3d4a5c"},
+    {name:"Menta",hex:"#7fe0b0",light:"#d2fff0",dark:"#3fa878"},
+    {name:"Magenta",hex:"#d63fbf",light:"#ffa8ee",dark:"#8a1f78"}
+  ];
+  const $ = id => document.getElementById(id);
+  const STORE_KEY = "water_sort_save_v1";
+  const SOLVER_LIMIT = 40000;
+  const DEFAULT_PROFILE = () => ({maxDone:0,best:{},stars:{},wins:0,coinsEarned:0,hintsUsed:0,extrasUsed:0,cleanWins:0,hintCredits:0,extraCredits:0,streak:0,lastDaily:"",daily:null,playStreak:0,lastPlayed:"",dailyDoneKey:"",weekly:null,owned:[],equipped:{},lightTheme:false});
+  const DAILY_REWARD=40;
+  const STREAK_BONUS={3:30,7:100};
+  const WEEKLY=[
+    {name:"Vença 15 fases nesta semana",target:15,key:"wins",reward:150},
+    {name:"Faça 3 estrelas em 3 fases nesta semana",target:3,key:"threeStar",reward:120},
+    {name:"Complete 3 desafios diários nesta semana",target:3,key:"dailies",reward:100}
+  ];
+  const ACHIEVEMENTS = [
+    {name:"Primeira vitória",desc:"Conclua uma fase.",ok:p=>p.wins>=1},
+    {name:"Dez fases",desc:"Conclua 10 fases.",ok:p=>p.wins>=10},
+    {name:"Veterano",desc:"Conclua 50 fases.",ok:p=>p.wins>=50},
+    {name:"Perfeccionista",desc:"Acumule 10 estrelas.",ok:p=>sumStars(p)>=10},
+    {name:"Sem ajuda",desc:"Conclua 5 fases sem dicas nem tubos extras.",ok:p=>p.cleanWins>=5},
+    {name:"Cofre",desc:"Ganhe 500 moedas com recompensas.",ok:p=>p.coinsEarned>=500}
+  ];
+
+  let level=1,coins=30,moves=0,tubes=[],initial=[],selected=-1,history=[],locked=false;
+  let hintTarget=null,extraTube=false,busy=false,generating=false,rewardedLevel=0;
+  let ledger=[];
+  let mode="normal",dailyKeyCur="";
+  let soundOn=true,musicOn=false,sfxVol=6,musicVol=4,vibrationOn=true,profile=DEFAULT_PROFILE(),inGame=false,paused=false,helpUsed=false,saved=null,helpReturn="menu";
+
+  function colorStyle(index){
+    const c=COLORS[index];
+    return `background:linear-gradient(180deg,${c.light} 0%,${c.hex} 18%,${c.hex} 72%,${c.dark} 100%);box-shadow:inset 0 4px 7px #fff5,inset 0 -5px 8px #0003`;
+  }
+  function seededShuffle(arr,seed){
+    let x=seed|0;for(let i=arr.length-1;i>0;i--){x=(x*1664525+1013904223)|0;let j=(x>>>0)%(i+1);[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;
+  }
+  function isSolvedState(ts){return ts.every(t=>t.length===0||(t.length===4&&t.every(c=>c===t[0])));}
+  function stateKey(ts){return ts.map(t=>t.join(",")).sort().join("|");}
+  function legalPours(ts){
+    const out=[];
+    for(let i=0;i<ts.length;i++){const a=ts[i];if(!a.length)continue;const c=a[a.length-1];
+      for(let j=0;j<ts.length;j++){if(i===j)continue;const b=ts[j];
+        if(b.length>=4||(b.length&&b[b.length-1]!==c))continue;
+        let k=0;while(k<a.length&&a[a.length-1-k]===c&&b.length+k<4)k++;
+        out.push([i,j,k]);}}
+    return out;
+  }
+  // Busca resumível: avança em fatias pequenas para não travar a tela do celular.
+  function startSearch(start,limit){return {seen:new Set([stateKey(start)]),stack:[start],visited:0,limit:limit||SOLVER_LIMIT,exhausted:false};}
+  // Retorna true (tem solução), false (sem solução ou limite) ou null (ainda procurando).
+  function stepSearch(s,maxSteps){
+    for(let n=0;s.stack.length;n++){
+      if(n>=maxSteps)return null;
+      const cur=s.stack.pop();s.visited++;
+      if(isSolvedState(cur))return true;
+      if(s.visited>s.limit)return false;
+      for(const [i,j,k] of legalPours(cur)){
+        const nx=cur.map(t=>t.slice());const c=nx[i][nx[i].length-1];
+        nx[i]=nx[i].slice(0,nx[i].length-k);nx[j]=nx[j].concat(Array(k).fill(c));
+        const key=stateKey(nx);
+        if(!s.seen.has(key)){s.seen.add(key);s.stack.push(nx);}
+      }
+    }
+    s.exhausted=true;
+    return false;
+  }
+  const tick=()=>new Promise(r=>setTimeout(r,0));
+  function buildLevel(colorCount,seed){
+    const pieces=[];for(let c=0;c<colorCount;c++)for(let k=0;k<4;k++)pieces.push(c);
+    seededShuffle(pieces,seed);
+    const ts=[];for(let i=0;i<pieces.length;i+=4)ts.push(pieces.slice(i,i+4));
+    ts.push([],[]);return ts;
+  }
+  // Curva de dificuldade: mais cores (e portanto mais tubos) e embaralhamento mais profundo.
+  // A cada 10 fases há uma fase especial, com embaralhamento maior e recompensa extra.
+  function levelSpec(n){
+    const special=n%10===0;
+    const colors=Math.min(14,3+Math.floor((n-1)/3));
+    const steps=Math.min(400,40+Math.floor(n*0.9))*(special?1.5:1)|0;
+    return {colors,steps,special};
+  }
+  // Gerador pseudoaleatório determinístico: a mesma fase sai sempre igual.
+  function rng(seed){let x=seed|0;return()=>{x=(x*1664525+1013904223)|0;return (x>>>0)/4294967296;};}
+  // Parte do estado resolvido e faz movimentos reversos (um bloco de cor vai para outro tubo com espaço).
+  // Isso gera tubos misturados que quase sempre têm solução; cada fase ainda é verificada pelo solver.
+  function scrambleWalk(colors,seed,steps){
+    const r=rng(seed);
+    let ts=[];for(let c=0;c<colors;c++)ts.push(Array(4).fill(c));ts.push([],[]);
+    for(let s=0;s<steps;s++){
+      const cand=[];
+      for(let x=0;x<ts.length;x++){
+        if(!ts[x].length)continue;
+        const c=ts[x][ts[x].length-1];let run=0;while(run<ts[x].length&&ts[x][ts[x].length-1-run]===c)run++;
+        for(let y=0;y<ts.length;y++){
+          if(y===x||ts[y].length>=4)continue;
+          const space=4-ts[y].length;
+          for(let m=1;m<=Math.min(run,space);m++)cand.push([x,y,m]);
+        }
+      }
+      if(!cand.length)break;
+      const [x,y,m]=cand[Math.floor(r()*cand.length)];
+      const c=ts[x][ts[x].length-1];
+      ts[x]=ts[x].slice(0,ts[x].length-m);ts[y]=ts[y].concat(Array(m).fill(c));
+    }
+    return ts;
+  }
+  // A fase só é aceita depois de provar que tem solução (em fatias, sem travar a tela).
+  async function solvableAsync(ts){
+    const s=startSearch(ts);let r=null;
+    while(r===null){r=stepSearch(s,2000);if(r===null)await tick();}
+    return r===true;
+  }
+  async function makeLevelAsync(n){
+    const spec=levelSpec(n);
+    for(let attempt=0;attempt<8;attempt++){
+      const ts=scrambleWalk(spec.colors,n*9187+71+attempt*7919,spec.steps);
+      if(isSolvedState(ts))continue;
+      if(await solvableAsync(ts))return ts;
+    }
+    // Reserva: embaralhamento simples com menos cores, sempre verificado.
+    for(let colorCount=spec.colors-1;colorCount>=2;colorCount--){
+      for(let attempt=0;attempt<12;attempt++){
+        const ts=buildLevel(colorCount,n*9187+71+attempt*7919);
+        if(isSolvedState(ts))continue;
+        if(await solvableAsync(ts))return ts;
+      }
+    }
+    // Com 2 cores e 2 tubos vazios a fase é sempre solucionável.
+    return buildLevel(2,n*9187+71);
+  }
+
+  function snapshot(refund){return {tubes:tubes.map(t=>t.slice()),moves,extraTube,refund:refund||null};}
+  function saveHistory(refund){history.push(snapshot(refund));if(history.length>40)history.shift();}
+  function restore(s){tubes=s.tubes.map(t=>t.slice());moves=s.moves;extraTube=s.extraTube;selected=-1;hintTarget=null;render();}
+
+  let genToken=0;
+  async function startLevel(){
+    const myGen=++genToken;
+    generating=true;locked=true;busy=true;
+    tubes=[];initial=[];moves=0;selected=-1;history=[];extraTube=false;hintTarget=null;
+    helpUsed=false;paused=false;inGame=true;saved=null;
+    render();
+    say("Preparando a fase...");
+    let ts;
+    try{ts=await(mode==="daily"?makeDailyAsync(dailyKeyCur):makeLevelAsync(level));}catch(e){ts=buildLevel(2,level*9187+71);}
+    if(myGen!==genToken)return;   // um pedido mais novo já assumiu
+    tubes=ts;initial=ts.map(t=>t.slice());
+    generating=false;busy=false;locked=false;
+    render();
+    const bd=$("board");bd.classList.remove("enter");void bd.offsetWidth;bd.classList.add("enter");
+    say("Toque em um tubo e depois escolha o destino.");
+  }
+
+  function render(){
+    $("levelLabel").textContent=mode==="daily"?"DIA":String(level).padStart(2,"0");
+    $("movesLabel").textContent=moves;
+    $("coinsLabel").textContent=coins;
+    const sp=levelSpec(level);
+    $("difficulty").textContent=sp.special?"DESAFIO":level<4?"INICIANTE":level<10?"INTERMEDIÁRIO":level<25?"AVANÇADO":"MESTRE";
+    $("goalTitle").textContent=mode==="daily"?"Desafio do dia":sp.special?"Fase especial":"Organize as cores";
+    $("goalText").textContent=mode==="daily"?"Mesma fase para todos hoje. Recompensa uma vez por dia.":sp.special?"Mais cores e embaralhamento maior. Recompensa extra.":`Meta: até ${(new Set(initial.flat()).size||1)*4} movimentos para ★★★.`;
+    const colorCount=new Set(initial.flat()).size||1;
+    const done=tubes.filter(t=>t.length===4&&t.every(c=>c===t[0])).length;
+    const pct=Math.min(100,Math.round(done/colorCount*100));
+    $("progress").style.width=pct+"%";
+    const board=$("board");board.innerHTML="";
+    tubes.forEach((tube,i)=>{
+      const slot=document.createElement("div");slot.className="tube-slot";
+      const glass=document.createElement("div");glass.className="tube"+(selected===i?" selected":"")+(hintTarget===i?" selected":"");
+      glass.setAttribute("role","button");glass.setAttribute("tabindex","0");
+      glass.setAttribute("aria-label",`Tubo ${i+1}, ${tube.length} camadas`);
+      const liquid=document.createElement("div");liquid.className="liquid-stack";
+      tube.forEach((c,idx)=>{const part=document.createElement("div");part.className="liquid"+(idx===tube.length-1?" surface":"");part.style.cssText=colorStyle(c);liquid.appendChild(part);});
+      const base=document.createElement("div");base.className="glass-bottom";glass.appendChild(base);
+      glass.appendChild(liquid);glass.addEventListener("click",()=>tapTube(i));
+      glass.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tapTube(i);}});
+      slot.appendChild(glass);board.appendChild(slot);
+    });
+    $("undoBtn").disabled=history.length===0||isWon();
+    const hc=profile.hintCredits>0,ec=profile.extraCredits>0;
+    $("hintBtn").disabled=(!hc&&coins<5)||isWon();
+    $("addBtn").disabled=(!ec&&coins<10)||extraTube||isWon();
+    $("hintLabel").textContent=hc?`Dica ×${profile.hintCredits}`:"Dica · 5";
+    $("addLabel").textContent=ec?`Tubo ×${profile.extraCredits}`:"Tubo · 10";
+    saveGame();
+  }
+  function say(text){$("message").textContent=text;}
+  function isWon(){return isSolvedState(tubes);}
+  function topColor(t){return t[t.length-1];}
+  function canPour(from,to){
+    return from!==to&&tubes[from]?.length>0&&tubes[to]?.length<4&&(tubes[to].length===0||topColor(tubes[to])===topColor(tubes[from]));
+  }
+  function glassAt(i){const slot=$("board").children[i];return slot&&slot.querySelector?slot.querySelector(".tube"):null;}
+  function shakeTube(i){
+    const g=glassAt(i);if(!g||!g.classList)return;
+    g.classList.remove("invalid");g.classList.add("invalid");
+    setTimeout(()=>g.classList.remove("invalid"),260);
+  }
+  function rippleTube(i){
+    const g=glassAt(i);if(!g||!g.children||!g.children[0])return;
+    const stack=g.children[0];const top=stack.children&&stack.children[stack.children.length-1];
+    if(!top)return;
+    const ring=document.createElement("div");ring.className="ring";top.appendChild(ring);
+    setTimeout(()=>{if(ring.remove)ring.remove();},700);
+  }
+  function vibrate(p){if(vibrationOn&&navigator.vibrate){try{navigator.vibrate(p);}catch(e){}}}
+  // Animação visual do despejo: só mostra o que já aconteceu nas regras.
+  function animatePour(from,to,count,colorIdx,beforeTo,done){
+    const board=$("board");const src=glassAt(from),dst=glassAt(to);
+    if(!src||!dst||!src.getBoundingClientRect||!dst.getBoundingClientRect){done();return;}
+    const br=board.getBoundingClientRect?board.getBoundingClientRect():{left:0,top:0};
+    const sr=src.getBoundingClientRect(),dr=dst.getBoundingClientRect();
+    const dir=(dr.left+dr.width/2)>(sr.left+sr.width/2)?1:-1;
+    const theta=dir*34*Math.PI/180;
+    src.classList.add(dir>0?"pour-r":"pour-l");
+    const H=sr.height*.92;
+    const cx=sr.left+sr.width/2-br.left, bottomY=sr.bottom-br.top;
+    const mx=cx+H*Math.sin(theta), my=bottomY-H*Math.cos(theta);
+    const tx=dr.left+dr.width/2-br.left;
+    const ty=dr.bottom-br.top-10-(beforeTo/4)*dr.height*.86;
+    const col=COLORS[colorIdx];
+    const dx=tx-mx,dy=ty-my,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI;
+    const stream=document.createElement("div");stream.className="stream";
+    stream.style.cssText=`left:${mx}px;top:${my}px;width:${len}px;transform:rotate(${ang}deg);background:linear-gradient(90deg,${col.light},${col.hex})`;
+    board.appendChild(stream);
+    setTimeout(()=>{
+      setTimeout(()=>{
+        if(stream.remove)stream.remove();
+        src.classList.remove("pour-r","pour-l");
+        done();
+      },160+count*90);
+    },260);
+  }
+  function confetti(){
+    const host=$("winModal");
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const cols=profile.equipped&&profile.equipped.win==="gold"?["#ffd86b","#fff1a8","#f5b841","#ffffff","#e8c547"]:["#f5c979","#7ee7f2","#ef4564","#9863df","#a5c943","#ffffff"];
+    const parts=[];
+    for(let i=0;i<36;i++){
+      const p=document.createElement("i");p.className="confetti";
+      p.style.left=(Math.random()*100)+"%";p.style.background=cols[i%cols.length];
+      p.style.setProperty("--dx",((Math.random()-.5)*120)+"px");
+      p.style.animationDelay=(Math.random()*.35)+"s";
+      p.style.animationDuration=(1.6+Math.random()*1.1)+"s";
+      host.appendChild(p);parts.push(p);
+    }
+    setTimeout(()=>parts.forEach(p=>{if(p.remove)p.remove();}),3200);
+  }
+  function tapTube(i){
+    if(locked||busy||paused)return;
+    if(selected===-1){
+      if(tubes[i].length===0){say("Esse tubo está vazio. Escolha um tubo com líquido.");return;}
+      selected=i;hintTarget=null;render();sfx("select");say("Agora escolha um tubo vazio ou com a mesma cor.");return;
+    }
+    if(selected===i){selected=-1;render();say("Seleção cancelada.");return;}
+    if(canPour(selected,i)){pour(selected,i);return;}
+    if(tubes[i].length>0){selected=i;render();say("Tubo selecionado. Escolha um destino compatível.");}
+    else{shakeTube(i);vibrate(25);sfx("invalid");say("Não é possível despejar nesse tubo.");}
+  }
+  function countComplete(ts){return ts.filter(t=>t.length===4&&t.every(c=>c===t[0])).length;}
+  function pour(from,to){
+    const doneBefore=countComplete(tubes);
+    saveHistory();
+    const color=topColor(tubes[from]);
+    const beforeTo=tubes[to].length;
+    let count=0;while(tubes[from].length&&topColor(tubes[from])===color&&tubes[to].length<4){tubes[to].push(tubes[from].pop());count++;}
+    moves++;selected=-1;hintTarget=null;sfx("pour");
+    if(countComplete(tubes)>doneBefore)sfx("complete");
+    busy=true;
+    let finished=false;
+    const finish=()=>{
+      if(finished)return;finished=true;
+      busy=false;
+      render();
+      rippleTube(to);
+      say(count===1?"Líquido transferido.":`${count} camadas transferidas.`);
+      if(isWon()) setTimeout(showWin,350);
+      else if(!legalPours(tubes).length) say("Nenhum movimento possível. Use Desfazer ou Reiniciar.");
+    };
+    try{animatePour(from,to,count,color,beforeTo,finish);}catch(e){finish();}
+    // Rede de segurança: nunca deixar as ações travadas por causa de uma animação que falhou.
+    setTimeout(()=>{if(!finished)finish();},1500);
+  }
+  function starsFor(m){
+    const par=(new Set(initial.flat()).size||1)*4;
+    return m<=par?3:m<=Math.ceil(par*1.5)?2:1;
+  }
+  function showWin(restoring){
+    locked=true;paused=false;
+    $("pauseModal").classList.remove("show");
+    const st=starsFor(moves);
+    const daily=mode==="daily";
+    let reward=0;
+    if(!restoring){
+      if(daily){
+        if(profile.dailyDoneKey!==dailyKeyCur){
+          profile.dailyDoneKey=dailyKeyCur;reward=DAILY_REWARD;
+          ensureWeekly().dailies++;
+          addCoins(reward,"Desafio diário");
+        }
+      }else{
+        profile.maxDone=Math.max(profile.maxDone,level);
+        profile.best[level]=profile.best[level]!==undefined?Math.min(profile.best[level],moves):moves;
+        profile.stars[level]=Math.max(profile.stars[level]||0,st);
+        profile.wins++;
+        if(!helpUsed)profile.cleanWins++;
+        const dy=ensureDaily();dy.wins++;if(st>=2)dy.good2++;if(!helpUsed)dy.cleanWins++;
+        const wk=ensureWeekly();wk.wins++;if(st===3)wk.threeStar++;
+      }
+    }
+    if(!daily&&rewardedLevel<level){
+      reward=Math.round((10+Math.max(0,10-Math.floor(moves/3)))*(levelSpec(level).special?1.5:1));
+      rewardedLevel=level;addCoins(reward,`Fase ${level}`);
+    }
+    $("coinsLabel").textContent=coins;
+    $("winTitle").textContent=daily?"Desafio concluído!":st===3?"Perfeito!":st===2?"Muito bem!":"Fase concluída!";
+    const base=`${"★".repeat(st)}${"☆".repeat(3-st)} · ${moves} movimentos. `;
+    $("winText").textContent=base+(reward>0?`Você ganhou ${reward} moedas.`:daily?"Desafio de hoje já foi recompensado.":"Esta fase já rendeu moedas antes.");
+    $("nextBtn").textContent=daily?"Menu":"Próxima";
+    $("winModal").classList.add("show");
+    if(!restoring){confetti();vibrate([40,60,40]);sfx("win");}
+    saveNow();
+  }
+  // ===== Economia =====
+  const MISSIONS=[
+    {name:"Vença 3 fases hoje",target:3,key:"wins",reward:30},
+    {name:"Ganhe 2 fases com pelo menos 2 estrelas",target:2,key:"good2",reward:40},
+    {name:"Vença uma fase sem dicas nem tubos extras",target:1,key:"cleanWins",reward:25}
+  ];
+  const SHOP=[
+    {name:"3 dicas",price:12,kind:"hintCredits",amount:3},
+    {name:"2 tubos extras",price:16,kind:"extraCredits",amount:2}
+  ];
+  function ledgerPush(d,r){ledger.push({d,r:String(r).slice(0,40),t:Date.now()});if(ledger.length>60)ledger.shift();}
+  // Única forma de ganhar moedas: registra no histórico e atualiza a tela.
+  function addCoins(n,reason,earned=true){
+    if(!Number.isInteger(n)||n<=0)return;
+    coins+=n;if(earned)profile.coinsEarned+=n;ledgerPush(n,reason);
+    $("coinsLabel").textContent=coins;saveGame();
+  }
+  // Única forma de gastar moedas: recusa se não houver saldo (nunca fica negativo).
+  function spendCoins(n,reason){
+    if(!Number.isInteger(n)||n<=0||coins<n)return false;
+    coins-=n;ledgerPush(-n,reason);
+    $("coinsLabel").textContent=coins;saveGame();return true;
+  }
+  function keyFor(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+  function todayKey(){return keyFor(new Date());}
+  function ensureDaily(){
+    const k=todayKey();
+    if(!profile.daily||profile.daily.date!==k)profile.daily={date:k,wins:0,good2:0,cleanWins:0,claimed:MISSIONS.map(()=>false)};
+    return profile.daily;
+  }
+  function claimDaily(){
+    const k=todayKey();
+    if(profile.lastDaily===k)return;
+    const prev=new Date();prev.setDate(prev.getDate()-1);
+    const streak=profile.lastDaily===keyFor(prev)?profile.streak+1:1;
+    profile.lastDaily=k;profile.streak=streak;
+    addCoins(20+Math.min(streak,7)*5,`Recompensa diária (dia ${streak})`);
+    renderCoins();
+  }
+  function claimMission(i){
+    const d=ensureDaily();const m=MISSIONS[i];
+    if(!m||d.claimed[i]||d[m.key]<m.target)return;
+    d.claimed[i]=true;addCoins(m.reward,`Missão: ${m.name}`);renderCoins();
+  }
+  function buyItem(i){
+    const it=SHOP[i];if(!it)return;
+    if(!spendCoins(it.price,`Loja: ${it.name}`))return;
+    profile[it.kind]+=it.amount;saveGame();renderCoins();
+  }
+  function renderCoins(){
+    const d=ensureDaily();
+    $("walletBalance").textContent=coins;
+    const claimedToday=profile.lastDaily===todayKey();
+    $("dailyBtn").disabled=claimedToday;
+    $("dailyBtn").textContent=claimedToday?"Já recebida hoje":"Receber recompensa";
+    $("streakLabel").textContent=`Sequência: ${profile.streak} dia(s)`;
+    $("missionList").innerHTML=MISSIONS.map((m,i)=>{
+      const prog=Math.min(d[m.key],m.target),done=d.claimed[i];
+      return `<div class="ach item${done?" on":""}"><strong>${m.name}</strong><small>${prog}/${m.target} · recompensa ${m.reward} moedas</small><button class="mini" data-mission="${i}"${done||prog<m.target?" disabled":""}>${done?"Recebida":"Receber"}</button></div>`;
+    }).join("");
+    $("shopList").innerHTML=SHOP.map((it,i)=>
+      `<div class="ach item"><strong>${it.name}</strong><small>${it.price} moedas</small><button class="mini" data-buy="${i}"${coins<it.price?" disabled":""}>Comprar</button></div>`
+    ).join("");
+    $("ledgerList").innerHTML=ledger.length
+      ?ledger.slice().reverse().map(e=>`<div class="ledger-row"><span>${e.r}</span><strong class="${e.d>0?"plus":"minus"}">${e.d>0?"+":""}${e.d}</strong></div>`).join("")
+      :`<p class="note">Nenhuma movimentação ainda.</p>`;
+  }
+
+  function undo(){
+    if(busy||locked||paused||isWon()||!history.length)return;
+    const s=history.pop();restore(s);
+    if(s.refund){
+      if(s.refund.coins)addCoins(s.refund.coins,"Desfazer tubo extra",false);
+      if(s.refund.credits){profile.extraCredits+=s.refund.credits;saveGame();renderCoins();}
+    }
+    say("Último movimento desfeito.");
+  }
+  function reset(){
+    if(!initial.length||busy)return;
+    tubes=initial.map(t=>t.slice());moves=0;selected=-1;history=[];hintTarget=null;extraTube=false;locked=false;paused=false;
+    $("winModal").classList.remove("show");closePause();render();say("Fase reiniciada.");
+  }
+  function findHint(){
+    let best=null;
+    for(let i=0;i<tubes.length;i++)for(let j=0;j<tubes.length;j++)if(canPour(i,j)){
+      const src=tubes[i],dst=tubes[j],c=topColor(src);
+      let run=0;for(let k=src.length-1;k>=0&&src[k]===c;k--)run++;
+      const score=(dst.length+run===4?100:0)+(run===src.length?30:0)+(dst.length?20:0)+(4-src.length)*.2;
+      if(!best||score>best.score)best={from:i,to:j,score};
+    }
+    return best;
+  }
+  // ===== Dicas inteligentes =====
+  let hintPlan=null;
+  const HINT_LIMIT_PER_MOVE=4000, HINT_TOTAL=60000;
+  // Prioriza movimentos que completam tubos ou esvaziam a origem; evita espalhar cores à toa.
+  function strategicScore(i,j,k){
+    const src=tubes[i],dst=tubes[j];
+    let sc=0;
+    if(dst.length+k===4)sc+=100;
+    if(k===src.length)sc+=40;
+    if(dst.length)sc+=20;
+    else if(k<src.length)sc-=15;
+    return sc;
+  }
+  function applyMoveState(ts,m){
+    const nx=ts.map(t=>t.slice());const c=nx[m.from][nx[m.from].length-1];
+    nx[m.from]=nx[m.from].slice(0,nx[m.from].length-m.k);nx[m.to]=nx[m.to].concat(Array(m.k).fill(c));
+    return nx;
+  }
+  // Testa cada movimento com o solver. Retorna good (leva à vitória), unknown (orçamento estourado) ou dead (todos bloqueiam).
+  async function analyzeMoves(){
+    const moves=legalPours(tubes).map(([i,j,k])=>({from:i,to:j,k,score:strategicScore(i,j,k)})).sort((x,y)=>y.score-x.score);
+    if(!moves.length)return {status:"dead"};
+    let spent=0,bestUnknown=null,blocked=0;
+    for(const m of moves){
+      const nx=applyMoveState(tubes,m);
+      if(isSolvedState(nx))return {status:"good",from:m.from,to:m.to};
+      if(spent>=HINT_TOTAL){if(!bestUnknown)bestUnknown=m;continue;}
+      const s=startSearch(nx,HINT_LIMIT_PER_MOVE);
+      let r=null;
+      while(r===null){r=stepSearch(s,2000);if(r===null)await tick();}
+      spent+=s.visited;
+      if(r===true)return {status:"good",from:m.from,to:m.to};
+      if(s.exhausted)blocked++;else if(!bestUnknown)bestUnknown=m;
+    }
+    if(blocked===moves.length)return {status:"dead"};
+    const pick=bestUnknown||moves[0];
+    return {status:"unknown",from:pick.from,to:pick.to};
+  }
+  // Dica em dois toques: 1º mostra a origem, 2º mostra o destino (sem custo extra).
+  async function hint(){
+    if(busy||locked||paused||isWon())return;
+    const key=stateKey(tubes);
+    if(hintPlan&&hintPlan.key===key){
+      if(hintPlan.stage===1){
+        hintPlan.stage=2;selected=hintPlan.from;hintTarget=hintPlan.to;render();
+        say(`Mova do tubo ${hintPlan.from+1} para o tubo ${hintPlan.to+1}.`);
+      }
+      return;
+    }
+    const useCredit=profile.hintCredits>0;
+    if(!useCredit&&coins<5){say("Você precisa de 5 moedas para uma dica.");return;}
+    busy=true;say("Analisando o tabuleiro...");
+    let plan;
+    try{plan=await analyzeMoves();}catch(e){plan={status:"unknown"};}
+    busy=false;
+    if(plan.status==="dead"){say("Este tabuleiro não tem saída: todos os movimentos levam a um bloqueio. Use Desfazer. Nenhuma moeda foi cobrada.");return;}
+    if(plan.from===undefined){
+      const h=findHint();
+      if(!h){say("Nenhum movimento simples disponível. Tente desfazer ou reiniciar.");return;}
+      plan={status:"unknown",from:h.from,to:h.to};
+    }
+    if(useCredit){profile.hintCredits--;saveGame();}else spendCoins(5,"Dica");
+    profile.hintsUsed++;helpUsed=true;
+    hintPlan={key,from:plan.from,to:plan.to,stage:1};
+    selected=plan.from;hintTarget=null;render();sfx("hint");
+    const c=tubes[plan.from][tubes[plan.from].length-1];
+    say(`Dica: o topo do tubo ${plan.from+1} é ${COLORS[c].name}. Toque em Dica de novo para ver o destino.`);
+  }
+  function addTube(){
+    if(busy||locked||paused||extraTube||isWon())return;
+    const useCredit=profile.extraCredits>0;
+    if(!useCredit&&coins<10){say("Você precisa de 10 moedas para um tubo extra.");return;}
+    saveHistory(useCredit?{credits:1}:{coins:10});
+    if(useCredit){profile.extraCredits--;saveGame();}else spendCoins(10,"Tubo extra");
+    extraTube=true;profile.extrasUsed++;helpUsed=true;
+    tubes.push([]);render();say("Tubo extra adicionado nesta fase.");
+  }
+  // ===== Áudio: sons gerados por código, sem arquivos externos =====
+  let ac=null,sfxBus=null,musicBus=null,musicLoopId=null,musicBar=0;
+  // O navegador só permite áudio depois de um toque do usuário; o contexto nasce no primeiro toque.
+  function audio(){
+    if(!ac){
+      try{
+        ac=new (window.AudioContext||window.webkitAudioContext)();
+        sfxBus=ac.createGain();musicBus=ac.createGain();
+        sfxBus.connect(ac.destination);musicBus.connect(ac.destination);
+      }catch(e){ac=null;}
+    }
+    if(ac&&ac.state==="suspended"&&ac.resume)ac.resume();
+    return ac;
+  }
+  function tone(freq,dur,vol,type,delay,bus){
+    if(!ac)return;
+    try{
+      const o=ac.createOscillator(),g=ac.createGain();
+      const t=ac.currentTime+(delay||0);
+      o.type=type||"sine";o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g);g.connect(bus||sfxBus);
+      o.start(t);o.stop(t+dur+0.05);
+    }catch(e){}
+  }
+  // Sons curtos e discretos.
+  const SFX={
+    select:()=>tone(660,.07,.05,"sine"),
+    pour:()=>{tone(520,.08,.05,"sine");tone(780,.12,.03,"triangle",.04);},
+    complete:()=>{[784,988,1175].forEach((f,i)=>tone(f,.25,.06,"sine",i*.08));},
+    win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.45,.07,"triangle",i*.11));},
+    button:()=>tone(440,.05,.035,"sine"),
+    invalid:()=>tone(180,.12,.05,"square"),
+    hint:()=>{tone(880,.1,.04,"sine");tone(1100,.12,.03,"sine",.09);}
+  };
+  function sfx(name){if(!soundOn||!ac)return;const f=SFX[name];if(f)f();}
+  // Trilha suave em loop: acordes lentos com arpejo.
+  const CHORDS=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392]];
+  function playBar(){
+    if(!ac||!musicOn)return;
+    const chord=CHORDS[musicBar%CHORDS.length];musicBar++;
+    chord.forEach(f=>tone(f/2,4,0.02,"sine",0,musicBus));
+    for(let i=0;i<8;i++)tone(chord[(i*3)%chord.length]*2,0.7,0.012,"triangle",i*0.5,musicBus);
+  }
+  function startMusic(){if(!ac||!musicOn||musicLoopId)return;playBar();musicLoopId=setInterval(playBar,4000);}
+  function stopMusic(){clearInterval(musicLoopId);musicLoopId=null;}
+  // Aplica volumes e liga/desliga música. Só age depois que o áudio foi liberado.
+  function applyAudio(){
+    if(!ac)return;
+    sfxBus.gain.value=soundOn?sfxVol/10:0;
+    musicBus.gain.value=musicOn?musicVol/10*0.5:0;
+    if(musicOn)startMusic();else stopMusic();
+  }
+  function unlockAudio(){audio();applyAudio();}
+  function toggleMusic(){unlockAudio();musicOn=!musicOn;applySettingsUI();saveGame();applyAudio();say(musicOn?"Música ligada.":"Música desligada.");}
+
+  // ===== Salvamento =====
+  function sumStars(p){return Object.values(p.stars).reduce((a,b)=>a+b,0);}
+  // ===== Salvamento seguro =====
+  let saveTimer=null,saveFailNotified=false,corruptFound=false;
+  // Soma simples para detectar alteração ou corte do texto salvo.
+  function sumOf(str){let h=5381;for(let i=0;i<str.length;i++)h=((h*33)^str.charCodeAt(i))>>>0;return h;}
+  function backupRaw(){try{const cur=localStorage.getItem(STORE_KEY);if(cur)localStorage.setItem(STORE_KEY+"_backup",cur);}catch(e){}}
+  function readRaw(){
+    let raw;
+    try{raw=JSON.parse(localStorage.getItem(STORE_KEY)||"null");}
+    catch(e){corruptFound=true;backupRaw();return null;}
+    if(raw&&raw.v===2&&raw.data&&typeof raw.data==="object"){
+      if(sumOf(JSON.stringify(raw.data))!==raw.sum){corruptFound=true;backupRaw();}
+      return raw.data;
+    }
+    if(raw&&raw.v===1)return raw;   // formato das versões anteriores
+    return null;
+  }
+  // Grava tudo de uma vez, com soma de verificação. Não grava durante a geração de uma fase.
+  function saveNow(){
+    clearTimeout(saveTimer);saveTimer=null;
+    if(generating)return;
+    const base=readRaw()||{};
+    const d={...base,v:1,level,coins,soundOn,musicOn,sfxVol,musicVol,vibrationOn,rewardedLevel,profile,ledger};
+    if(inGame){
+      d.tubes=tubes;d.initial=initial;d.moves=moves;d.extraTube=extraTube;d.helpUsed=helpUsed;d.mode=mode;d.dailyKey=dailyKeyCur;
+      d.history=history.map(h=>({tubes:h.tubes,moves:h.moves,extraTube:h.extraTube,refund:h.refund}));
+    }
+    try{localStorage.setItem(STORE_KEY,JSON.stringify({v:2,sum:sumOf(JSON.stringify(d)),data:d}));}
+    catch(e){if(!saveFailNotified){saveFailNotified=true;say("Não foi possível salvar o progresso. Verifique o espaço do navegador.");}}
+  }
+  // Agrupa mudanças próximas num único salvamento (poupa o celular).
+  function saveGame(){
+    if(generating)return;
+    clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,150);
+  }
+  function cleanProfile(p){
+    const out=DEFAULT_PROFILE();
+    if(!p||typeof p!=="object")return out;
+    for(const k of ["maxDone","wins","coinsEarned","hintsUsed","extrasUsed","cleanWins","hintCredits","extraCredits","streak","playStreak"])
+      if(Number.isInteger(p[k])&&p[k]>=0)out[k]=p[k];
+    if(typeof p.lastDaily==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(p.lastDaily))out.lastDaily=p.lastDaily;
+    if(typeof p.lastPlayed==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(p.lastPlayed))out.lastPlayed=p.lastPlayed;
+    if(typeof p.dailyDoneKey==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(p.dailyDoneKey))out.dailyDoneKey=p.dailyDoneKey;
+    const wk=p.weekly;
+    if(wk&&typeof wk==="object"&&typeof wk.week==="string"&&["wins","threeStar","dailies"].every(k=>Number.isInteger(wk[k])&&wk[k]>=0)&&Array.isArray(wk.claimed)&&wk.claimed.length===WEEKLY.length)
+      out.weekly={week:wk.week,wins:wk.wins,threeStar:wk.threeStar,dailies:wk.dailies,claimed:wk.claimed.map(x=>x===true)};
+    const dl=p.daily;
+    if(dl&&typeof dl==="object"&&typeof dl.date==="string"&&["wins","good2","cleanWins"].every(k=>Number.isInteger(dl[k])&&dl[k]>=0)&&Array.isArray(dl.claimed)&&dl.claimed.length===MISSIONS.length)
+      out.daily={date:dl.date,wins:dl.wins,good2:dl.good2,cleanWins:dl.cleanWins,claimed:dl.claimed.map(x=>x===true)};
+    if(p.best&&typeof p.best==="object")
+      for(const [lv,v] of Object.entries(p.best))if(Number.isInteger(+lv)&&Number.isInteger(v)&&v>=0)out.best[lv]=v;
+    if(p.stars&&typeof p.stars==="object")
+      for(const [lv,v] of Object.entries(p.stars))if(Number.isInteger(+lv)&&Number.isInteger(v)&&v>=1&&v<=3)out.stars[lv]=v;
+    out.owned=Array.isArray(p.owned)?p.owned:[];out.equipped=p.equipped;out.lightTheme=p.lightTheme;
+    normalizeCosmetics(out);
+    return out;
+  }
+  function cleanLedger(arr){
+    if(!Array.isArray(arr))return [];
+    return arr.filter(e=>e&&Number.isInteger(e.d)&&e.d!==0&&typeof e.r==="string"&&Number.isInteger(e.t))
+      .slice(-60).map(e=>({d:e.d,r:e.r.slice(0,40),t:e.t}));
+  }
+  // Valida o tabuleiro salvo: cada cor precisa aparecer exatamente 4 vezes.
+  function validGame(d){
+    if(!Array.isArray(d.tubes)||!Array.isArray(d.initial)||d.tubes.length<2||d.initial.length<2)return false;
+    const valid=ts=>ts.every(t=>Array.isArray(t)&&t.length<=4&&t.every(c=>Number.isInteger(c)&&c>=0&&c<COLORS.length));
+    if(!valid(d.tubes)||!valid(d.initial))return false;
+    const count=ts=>{const m={};ts.flat().forEach(c=>{m[c]=(m[c]||0)+1;});return m;};
+    const a=count(d.initial),b=count(d.tubes),keys=Object.keys(a);
+    if(keys.length===0||keys.some(k=>a[k]!==4))return false;
+    if(keys.length!==Object.keys(b).length||keys.some(k=>b[k]!==4))return false;
+    return true;
+  }
+  function validTubes(ts){return Array.isArray(ts)&&ts.every(t=>Array.isArray(t)&&t.length<=4&&t.every(c=>Number.isInteger(c)&&c>=0&&c<COLORS.length));}
+  function countsOf(ts){const m={};ts.flat().forEach(c=>{m[c]=(m[c]||0)+1;});return m;}
+  function sameCounts(a,b){const x=countsOf(a),y=countsOf(b),kx=Object.keys(x),ky=Object.keys(y);return kx.length===ky.length&&kx.every(k=>x[k]===y[k]);}
+  // Mantém só as jogadas do histórico que são consistentes com a fase.
+  function cleanHistory(arr,initialTubes){
+    if(!Array.isArray(arr))return [];
+    return arr.filter(h=>h&&typeof h==="object"&&validTubes(h.tubes)&&Number.isInteger(h.moves)&&h.moves>=0&&sameCounts(h.tubes,initialTubes))
+      .slice(-40).map(h=>({tubes:h.tubes.map(t=>t.slice()),moves:h.moves,extraTube:!!h.extraTube,
+        refund:h.refund&&typeof h.refund==="object"?{coins:Number.isInteger(h.refund.coins)&&h.refund.coins>0?h.refund.coins:0,credits:Number.isInteger(h.refund.credits)&&h.refund.credits>0?h.refund.credits:0}:null}));
+  }
+  // Campos inválidos recebem valores seguros; o restante do progresso é preservado.
+  function loadGame(){
+    const d=readRaw();
+    if(!d||typeof d!=="object"||d.v!==1)return null;
+    const isInt=(x,min)=>Number.isInteger(x)&&x>=min;
+    const profile=cleanProfile(d.profile);
+    const hasGame=validGame(d);
+    return {
+      level:isInt(d.level,1)?d.level:Math.max(1,profile.maxDone+1),
+      coins:isInt(d.coins,0)?d.coins:30,
+      rewardedLevel:isInt(d.rewardedLevel,0)?d.rewardedLevel:profile.maxDone,
+      soundOn:d.soundOn!==false,musicOn:d.musicOn===true,
+      sfxVol:Number.isInteger(d.sfxVol)&&d.sfxVol>=0&&d.sfxVol<=10?d.sfxVol:6,
+      musicVol:Number.isInteger(d.musicVol)&&d.musicVol>=0&&d.musicVol<=10?d.musicVol:4,
+      vibrationOn:d.vibrationOn!==false,
+      profile,ledger:cleanLedger(d.ledger),
+      game:hasGame?{tubes:d.tubes.map(t=>t.slice()),initial:d.initial.map(t=>t.slice()),
+        moves:isInt(d.moves,0)?d.moves:0,extraTube:!!d.extraTube,helpUsed:!!d.helpUsed,won:isSolvedState(d.tubes),
+        history:cleanHistory(d.history,d.initial),mode:d.mode==="daily"?"daily":"normal",dailyKey:typeof d.dailyKey==="string"?d.dailyKey:""}:null
+    };
+  }
+  let eraseArmed=0;
+  function resetProgress(){
+    try{localStorage.removeItem(STORE_KEY);}catch(e){}
+    level=1;coins=30;rewardedLevel=0;profile=DEFAULT_PROFILE();
+    $("winModal").classList.remove("show");$("pauseModal").classList.remove("show");
+    saved=null;inGame=false;paused=false;tubes=[];initial=[];history=[];ledger=[];
+    saveNow();
+  }
+
+  // ===== Telas e menus =====
+  let currentScreen="menu";
+  function showScreen(name){
+    currentScreen=name;
+    ["menu","levels","stats","ach","settings","help","game","coins","challenges","customize","credits"].forEach(n=>{const el=$(n+"Screen");if(el)el.hidden=n!==name;});
+    if(name==="menu")refreshMenu();
+    if(name==="levels")renderLevels();
+    if(name==="stats")renderStats();
+    if(name==="ach")renderAch();
+    if(name==="coins")renderCoins();
+    if(name==="challenges")renderChallenges();
+    if(name==="customize")renderCustomize();
+    if(name==="settings")applySettingsUI();
+    if(name==="game")updateSoundBtn();
+    if(window.scrollTo)window.scrollTo(0,0);
+  }
+  function refreshMenu(){
+    $("playBtn").textContent=`Jogar · Fase ${profile.maxDone+1}`;
+    const canContinue=!!saved||(inGame&&tubes.length>0&&!isWon()&&!generating);
+    $("continueBtn").disabled=!canContinue;
+    $("continueBtn").textContent=canContinue?`Continuar · Fase ${String(level).padStart(2,"0")}`:"Continuar";
+  }
+  function renderLevels(){
+    const grid=$("levelsGrid");grid.innerHTML="";
+    const unlockedMax=profile.maxDone+1;
+    const limit=Math.max(30,Math.ceil(unlockedMax/10)*10);
+    for(let n=1;n<=limit;n++){
+      const b=document.createElement("button");b.className="lvl";
+      const isLocked=n>unlockedMax;
+      b.disabled=isLocked;
+      const st=profile.stars[n]||0;
+      const mark=levelSpec(n).special?" ⚑":"";
+      b.innerHTML=`<strong>${n}${mark}</strong><small>${isLocked?"🔒":"★".repeat(st)+"☆".repeat(3-st)}</small>`;
+      b.setAttribute("aria-label",isLocked?`Fase ${n} bloqueada`:`Fase ${n}`);
+      b.addEventListener("click",()=>playLevel(n));
+      grid.appendChild(b);
+    }
+  }
+  function renderStats(){
+    const items=[["Fase mais alta",profile.maxDone],["Fases concluídas",Object.keys(profile.stars).length],["Vitórias",profile.wins],["Estrelas",sumStars(profile)],["Moedas ganhas",profile.coinsEarned],["Dicas usadas",profile.hintsUsed],["Tubos extras",profile.extrasUsed],["Vitórias sem ajuda",profile.cleanWins]];
+    $("statsGrid").innerHTML=items.map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join("");
+  }
+  function renderAch(){
+    $("achList").innerHTML=ACHIEVEMENTS.map(a=>{const ok=a.ok(profile);return `<div class="ach${ok?" on":""}"><strong>${ok?"🏅 ":"🔒 "}${a.name}</strong><small>${a.desc}</small></div>`;}).join("");
+  }
+  function updateSoundBtn(){
+    $("soundBtn").textContent=soundOn?"🔊":"🔇";
+    $("soundBtn").setAttribute("aria-label",soundOn?"Desligar som":"Ligar som");
+  }
+  function applySettingsUI(){
+    const s=$("soundToggle"),v=$("vibToggle");
+    s.textContent=soundOn?"Ligado":"Desligado";s.classList.toggle("on",soundOn);s.setAttribute("aria-pressed",String(soundOn));
+    v.textContent=vibrationOn?"Ligado":"Desligado";v.classList.toggle("on",vibrationOn);v.setAttribute("aria-pressed",String(vibrationOn));
+    const m=$("musicToggle");m.textContent=musicOn?"Ligada":"Desligada";m.classList.toggle("on",musicOn);m.setAttribute("aria-pressed",String(musicOn));
+    $("sfxVol").value=sfxVol;$("musicVol").value=musicVol;
+    updateSoundBtn();
+  }
+  // ===== Personalização (só visual: nada disto altera regras ou dicas) =====
+  const COSMETICS={
+    tube:[{id:"glass",name:"Vidro clássico",price:0},{id:"frost",name:"Vidro fosco",price:60},{id:"crystal",name:"Cristal",price:120}],
+    bg:[{id:"night",name:"Noite",price:0},{id:"dawn",name:"Aurora",price:80},{id:"slate",name:"Ardósia",price:80}],
+    liquid:[{id:"matte",name:"Líquido clássico",price:0},{id:"glossy",name:"Líquido brilhante",price:70}],
+    win:[{id:"classic",name:"Confete clássico",price:0},{id:"gold",name:"Confete dourado",price:90}],
+    accent:[{id:"gold",name:"Destaque dourado",price:0},{id:"cyan",name:"Destaque ciano",price:50}]
+  };
+  const CAT_LABEL={tube:"Modelo de tubo",bg:"Tema de fundo",liquid:"Estilo de líquido",win:"Efeito de vitória",accent:"Cor de destaque"};
+  // Garante que só existam itens conhecidos, que os gratuitos estejam liberados e que cada categoria tenha um item em uso.
+  function normalizeCosmetics(p){
+    const known=new Set();const free=[];
+    for(const cat in COSMETICS)COSMETICS[cat].forEach(it=>{known.add(it.id);if(it.price===0)free.push(it.id);});
+    const owned=Array.isArray(p.owned)?p.owned.filter(x=>typeof x==="string"&&known.has(x)):[];
+    p.owned=[...new Set([...owned,...free])];
+    const eq={};
+    for(const cat in COSMETICS){
+      const want=p.equipped&&typeof p.equipped==="object"?p.equipped[cat]:undefined;
+      eq[cat]=(want&&p.owned.includes(want)&&COSMETICS[cat].some(it=>it.id===want))?want:COSMETICS[cat][0].id;
+    }
+    p.equipped=eq;
+    p.lightTheme=p.lightTheme===true;
+  }
+  // Aplica os estilos em uso como classes no corpo da página.
+  function applyCosmetics(){
+    const b=document.body;if(!b)return;
+    const e=profile.equipped;
+    b.className=[`tube-${e.tube}`,`bg-${e.bg}`,`liq-${e.liquid}`,`win-${e.win}`,`accent-${e.accent}`,profile.lightTheme?"light":""].filter(Boolean).join(" ");
+  }
+  function equipCosmetic(cat,id){
+    if(!profile.owned.includes(id)||!COSMETICS[cat]||!COSMETICS[cat].some(it=>it.id===id))return;
+    profile.equipped[cat]=id;applyCosmetics();saveGame();renderCustomize();
+  }
+  function buyCosmetic(cat,id){
+    const it=COSMETICS[cat]&&COSMETICS[cat].find(x=>x.id===id);
+    if(!it||profile.owned.includes(id))return;
+    if(!spendCoins(it.price,`Estilo: ${it.name}`))return;
+    profile.owned.push(id);equipCosmetic(cat,id);
+  }
+  function toggleLightTheme(){profile.lightTheme=!profile.lightTheme;applyCosmetics();saveGame();renderCustomize();}
+  function renderCustomize(){
+    $("themeToggle").textContent=profile.lightTheme?"Claro":"Escuro";
+    $("themeToggle").classList.toggle("on",profile.lightTheme);
+    $("themeToggle").setAttribute("aria-pressed",String(profile.lightTheme));
+    $("cosmeticList").innerHTML=Object.keys(COSMETICS).map(cat=>
+      `<p class="section-title">${CAT_LABEL[cat]}</p>`+
+      COSMETICS[cat].map(it=>{
+        const owned=profile.owned.includes(it.id),on=profile.equipped[cat]===it.id;
+        const btn=on?`<button class="mini" disabled>Em uso</button>`
+          :owned?`<button class="mini" data-equip="${cat}:${it.id}">Usar</button>`
+          :`<button class="mini" data-cbuy="${cat}:${it.id}"${coins<it.price?" disabled":""}>Comprar · ${it.price}</button>`;
+        return `<div class="ach item${on?" on":""}"><strong>${it.name}</strong><small>${owned?"Desbloqueado":`${it.price} moedas`}</small>${btn}</div>`;
+      }).join("")
+    ).join("");
+  }
+
+  // ===== Desafios e retenção =====
+  async function makeDailyAsync(key){
+    const base=sumOf(key);
+    for(let attempt=0;attempt<8;attempt++){
+      const ts=scrambleWalk(10,base+attempt*7919,260);
+      if(isSolvedState(ts))continue;
+      if(await solvableAsync(ts))return ts;
+    }
+    return makeLevelAsync(40);
+  }
+  function weekKey(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return keyFor(d);}
+  function ensureWeekly(){
+    const k=weekKey();
+    if(!profile.weekly||profile.weekly.week!==k)profile.weekly={week:k,wins:0,threeStar:0,dailies:0,claimed:WEEKLY.map(()=>false)};
+    return profile.weekly;
+  }
+  function claimWeekly(i){
+    const w=ensureWeekly();const m=WEEKLY[i];
+    if(!m||w.claimed[i]||w[m.key]<m.target)return;
+    w.claimed[i]=true;addCoins(m.reward,`Semanal: ${m.name}`);renderChallenges();
+  }
+  // Conta um dia jogado; marcos de 3 e 7 dias pagam bônus.
+  function playStreakUpdate(){
+    const k=todayKey();
+    if(profile.lastPlayed===k)return;
+    const prev=new Date();prev.setDate(prev.getDate()-1);
+    profile.playStreak=profile.lastPlayed===keyFor(prev)?profile.playStreak+1:1;
+    profile.lastPlayed=k;
+    const bonus=STREAK_BONUS[profile.playStreak];
+    if(bonus)addCoins(bonus,`Sequência de ${profile.playStreak} dias jogados`);
+    saveGame();
+  }
+  function renderChallenges(){
+    const k=todayKey();
+    $("dailyStatus").textContent=profile.dailyDoneKey===k?"Concluído hoje. Você pode jogar de novo sem recompensa.":`Disponível hoje: ${DAILY_REWARD} moedas ao vencer.`;
+    $("streakDays").textContent=`Dias jogados seguidos: ${profile.playStreak}`;
+    const w=ensureWeekly();
+    $("weeklyList").innerHTML=WEEKLY.map((m,i)=>{
+      const prog=Math.min(w[m.key],m.target),done=w.claimed[i];
+      return `<div class="ach item${done?" on":""}"><strong>${m.name}</strong><small>${prog}/${m.target} · recompensa ${m.reward} moedas</small><button class="mini" data-weekly="${i}"${done||prog<m.target?" disabled":""}>${done?"Recebida":"Receber"}</button></div>`;
+    }).join("");
+  }
+  function playDaily(){
+    mode="daily";dailyKeyCur=todayKey();playStreakUpdate();
+    showScreen("game");startLevel();
+  }
+  function playLevel(n){
+    mode="normal";level=n;playStreakUpdate();
+    showScreen("game");startLevel();
+  }
+  function resumeGame(){
+    const g=saved;saved=null;
+    tubes=g.tubes.map(t=>t.slice());initial=g.initial.map(t=>t.slice());moves=g.moves;extraTube=g.extraTube;helpUsed=g.helpUsed;
+    mode=g.mode;dailyKeyCur=g.dailyKey;history=g.history;selected=-1;hintTarget=null;locked=false;paused=false;inGame=true;
+    showScreen("game");render();say("Fase recuperada. Continue de onde parou.");
+  }
+  function openPause(){
+    if(!inGame||generating||busy||isWon())return;
+    paused=true;$("pauseModal").classList.add("show");
+  }
+  function closePause(){paused=false;$("pauseModal").classList.remove("show");}
+  function toggleSound(){
+    unlockAudio();soundOn=!soundOn;applySettingsUI();saveGame();applyAudio();
+    say(soundOn?"Som ativado.":"Som desativado.");
+  }
+
+  // ===== Eventos =====
+  $("undoBtn").addEventListener("click",undo);
+  $("hintBtn").addEventListener("click",hint);
+  $("addBtn").addEventListener("click",addTube);
+  $("resetBtn").addEventListener("click",reset);
+  $("soundBtn").addEventListener("click",toggleSound);
+  $("pauseBtn").addEventListener("click",openPause);
+  $("pauseContinue").addEventListener("click",closePause);
+  $("pauseRestart").addEventListener("click",()=>{closePause();reset();});
+  $("pauseHelp").addEventListener("click",()=>{closePause();helpReturn="game";showScreen("help");});
+  $("pauseMenu").addEventListener("click",()=>{closePause();showScreen("menu");});
+  $("stayBtn").addEventListener("click",()=>$("winModal").classList.remove("show"));
+  $("menuFromWin").addEventListener("click",()=>{$("winModal").classList.remove("show");showScreen("menu");});
+  $("nextBtn").addEventListener("click",()=>{$("winModal").classList.remove("show");if(mode==="daily"){showScreen("menu");return;}level++;playLevel(level);});
+  $("playBtn").addEventListener("click",()=>playLevel(profile.maxDone+1));
+  $("continueBtn").addEventListener("click",()=>{if(saved)resumeGame();else if(inGame)showScreen("game");});
+  $("soundToggle").addEventListener("click",toggleSound);
+  $("vibToggle").addEventListener("click",()=>{vibrationOn=!vibrationOn;applySettingsUI();saveGame();vibrate(30);});
+  $("musicToggle").addEventListener("click",toggleMusic);
+  $("sfxVol").addEventListener("input",()=>{sfxVol=+$("sfxVol").value;unlockAudio();saveGame();});
+  $("musicVol").addEventListener("input",()=>{musicVol=+$("musicVol").value;unlockAudio();saveGame();});
+  document.addEventListener("pointerdown",unlockAudio);
+  document.addEventListener("click",e=>{const t=e.target;if(t&&t.tagName==="BUTTON")sfx("button");});
+  $("dailyPlayBtn").addEventListener("click",playDaily);
+  $("themeToggle").addEventListener("click",toggleLightTheme);
+  $("cosmeticList").addEventListener("click",e=>{
+    const t=e.target;if(!t||!t.dataset)return;
+    if(t.dataset.equip!==undefined){const [c,i]=t.dataset.equip.split(":");equipCosmetic(c,i);}
+    if(t.dataset.cbuy!==undefined){const [c,i]=t.dataset.cbuy.split(":");buyCosmetic(c,i);}
+  });
+  $("weeklyList").addEventListener("click",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.weekly!==undefined)claimWeekly(+t.dataset.weekly);});
+  $("eraseBtn").addEventListener("click",()=>{
+    const b=$("eraseBtn");
+    if(Date.now()-eraseArmed>4000){eraseArmed=Date.now();b.textContent="Confirmar";return;}
+    eraseArmed=0;resetProgress();applySettingsUI();b.textContent="Apagar";refreshMenu();
+    say("Progresso apagado.");
+  });
+  $("dailyBtn").addEventListener("click",claimDaily);
+  $("missionList").addEventListener("click",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.mission!==undefined)claimMission(+t.dataset.mission);});
+  $("shopList").addEventListener("click",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.buy!==undefined)buyItem(+t.dataset.buy);});
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{
+    const go=b.dataset.go;
+    if(go==="back"){showScreen(helpReturn);return;}
+    if(go==="help")helpReturn="menu";
+    showScreen(go);
+  }));
+
+  // ===== Botão voltar (Android/PWA) =====
+  function pushSentinel(){try{history.pushState({app:1},"");}catch(e){}}
+  function onBack(){
+    if(currentScreen==="game"){
+      if(paused){closePause();}
+      else if(!$("winModal").classList.contains("show")&&!generating)openPause();
+    }else if(currentScreen!=="menu"){
+      showScreen("menu");
+    }
+    pushSentinel();
+  }
+  window.addEventListener("popstate",onBack);
+  // Tenta travar em retrato (só funciona em tela cheia, e o navegador pode recusar).
+  let orientationTried=false;
+  function lockPortrait(){
+    if(orientationTried)return;orientationTried=true;
+    try{const o=screen.orientation;if(o&&o.lock)o.lock("portrait").catch(()=>{});}catch(e){}
+  }
+  document.addEventListener("pointerdown",lockPortrait);
+
+  // ===== Inicialização =====
+  window.addEventListener("pagehide",saveNow);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveNow();});
+  function boot(){
+    inGame=false;saved=null;paused=false;
+    const d=loadGame();
+    if(corruptFound){
+      $("saveNote").hidden=false;
+      $("saveNote").textContent="Um salvamento estava danificado. Recuperamos o que foi possível e guardamos uma cópia.";
+    }
+    if(d){
+      level=d.level;coins=d.coins;soundOn=d.soundOn;musicOn=d.musicOn;sfxVol=d.sfxVol;musicVol=d.musicVol;vibrationOn=d.vibrationOn;
+      rewardedLevel=d.rewardedLevel;profile=d.profile;ledger=d.ledger;
+      saved=d.game&&!d.game.won?d.game:null;
+    }
+    normalizeCosmetics(profile);applyCosmetics();
+    applySettingsUI();
+    showScreen("menu");
+    pushSentinel();
+  }
+  boot();
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});
+}
+</script>
+</body>
+</html>
