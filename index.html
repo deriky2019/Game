@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deriky Studio</title>
+<meta name="description" content="Portfólio interativo de jogos, sites e sistemas da Deriky Studio, com demonstrações no navegador.">
+<style>
+:root{--bg:#0b0c10;--surf:#14161d;--line:#262a36;--txt:#e7e9f0;--mut:#9aa1b5;--pri:#8b5cf6;--cyan:#22d3ee;--ok:#34d399;--warn:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:70px}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 420px at 85% -10%,rgba(139,92,246,.2),transparent),var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:rgba(11,12,16,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--pri),var(--cyan));color:#fff;box-shadow:0 0 18px rgba(139,92,246,.45)}
+nav{margin-left:auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{padding:8px 12px;border-radius:8px;color:var(--mut);white-space:nowrap}
+nav a:hover,nav a:focus-visible{color:var(--txt);background:var(--surf)}
+main{min-height:70vh}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 16px}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.15;margin:.2em 0 .4em}
+h2{font-size:1.4rem;margin:0 0 16px}
+h3{margin:0 0 6px;font-size:1.05rem}
+p{margin:0 0 10px}
+.hero{max-width:1100px;margin:0 auto;padding:56px 16px 28px;animation:fade .7s ease both}
+.eyebrow{color var(--cyan);color:var(--cyan);text-transform:uppercase;letter-spacing:2px;font-size:.78rem;font-weight:600}
+.grad{background:linear-gradient(90deg,var(--pri),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);max-width:620px;font-size:1.08rem}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--txt);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.btn:hover,.btn:focus-visible{transform:translateY(-1px);border-color:var(--pri);box-shadow:0 0 14px rgba(139,92,246,.3)}
+.btn.pri{background:linear-gradient(135deg,var(--pri),#6d4bd6);border-color:transparent;color:#fff}
+.btn.dis{opacity:.45;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stats div{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.stats b{display:block;font-size:1.8rem;color:var(--cyan)}
+.stats span{color:var(--mut);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s;animation:fade .5s ease both}
+.card:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.5);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.cover{height:140px;display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h) 80% 50%/.4),#14161d 70%)}
+.cover span{font-size:2.2rem;font-weight:800;opacity:.85;letter-spacing:2px}
+.body{padding:16px;display:flex;flex-direction:column;flex:1}
+.body p{color:var(--mut);font-size:.92rem;flex:1}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cat,.st{font-size:.74rem;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.st-avail{color:var(--ok);border-color:rgba(52,211,153,.4)}
+.st-dev{color:var(--warn);border-color:rgba(251,191,36,.4)}
+.st-upd{color:var(--cyan);border-color:rgba(34,211,238,.4)}
+.card .acts{margin-top:14px}
+.card .btn{flex:1;padding:9px 10px;font-size:.9rem}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.filters input,.filters select{background:var(--surf);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.filters input{flex:1 1 220px}
+.filters select{flex:1 1 150px}
+.filters input:focus,.filters select:focus{outline:none;border-color:var(--pri)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.catcard{display:block;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:20px;transition:border-color .2s,transform .2s}
+.catcard:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.catcard p{color:var(--mut);font-size:.92rem;margin:0}
+.back{display:inline-block;color:var(--mut);margin-bottom:12px}
+.back:hover{color:var(--cyan)}
+.dhead{display:flex;gap:8px;flex-wrap:wrap}
+.demo{margin-top:22px;background:var(--surf);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.demo iframe{display:block;width:100%;height:min(72vh,640px);border:0;background:#000}
+.demoBar{display:flex;gap:10px;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line)}
+.empty{padding:48px 20px;text-align:center}
+.empty h2{margin-bottom:8px}
+.empty p{color:var(--mut)}
+.empty-grid{color:var(--mut);padding:30px 0;text-align:center}
+footer{border-top:1px solid var(--line);margin-top:40px;color:var(--mut);font-size:.88rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:22px 16px}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){.bar{padding:10px 12px;flex-wrap:wrap}nav{width:100%;margin-left:0}.stats{grid-template-columns:1fr 1fr 1fr}.stats b{font-size:1.4rem}.hero{padding-top:32px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a href="#home" class="logo"><span class="mark">D</span>Deriky Studio</a>
+    <nav aria-label="Principal">
+      <a href="#games">Jogos</a>
+      <a href="#websites">Sites</a>
+      <a href="#systems">Sistemas</a>
+      <a href="#all">Todos</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app"><noscript><p class="wrap">Ative o JavaScript para navegar pelo portal.</p></noscript></main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Deriky Studio · Demonstrações rodam no seu navegador</span>
+    <span>Para adicionar projetos, edite a lista PROJECTS neste arquivo.</span>
+  </div>
+</footer>
+
+<script>
+/* ---------- CADASTRO DE PROJETOS ----------
+   Para adicionar um projeto, copie um bloco e preencha:
+   id (sem espaços), name, cat ("games" | "websites" | "systems"),
+   desc, status ("avail" | "dev" | "upd"), date ("AAAA-MM-DD" ou null),
+   demo (caminho do arquivo, ex.: "index.html" ou null),
+   featured (true/false), hue (0-360, cor da capa).
+   Quando demo for null, o cartão mostra "Demo em breve" e nada é inventado. */
+const PROJECTS = [
+  {id:"shadow-of-war",name:"Shadow of War",cat:"games",desc:"Jogo de ação e aventura em HTML5, versão 29, com acesso offline.",status:"avail",date:"2026-12-02",demo:"Shadow_of_War_v29.html",featured:true,hue:190},
+  {id:"calisthenics-quest",name:"Calisthenics Quest",cat:"games",desc:"Jogo em HTML5 com tema de calistenia.",status:"avail",date:null,demo:"Calisthenics_Quest.html",featured:true,hue:140},
+  {id:"arena-de-luta",name:"Arena de Luta",cat:"games",desc:"Protótipo de jogo de luta em HTML5.",status:"dev",date:null,demo:"Arena_de_Luta.html",featured:true,hue:10},
+  {id:"goatsi",name:"GoaTSI",cat:"systems",desc:"Ferramenta de rankings, com acesso por navegador.",status:"avail",date:null,demo:"GoaTSI.html",featured:false,hue:45},
+  {id:"water-sort",name:"Water Sort Puzzle",cat:"games",desc:"Espaço reservado. Demonstração será adicionada quando os arquivos forem enviados.",status:"dev",date:null,demo:null,featured:false,hue:270},
+  {id:"pos-system",name:"Sistema PDV",cat:"systems",desc:"Espaço reservado. Demonstração será adicionada quando os arquivos forem enviados.",status:"dev",date:null,demo:null,featured:false,hue:250},
+  {id:"barbershop",name:"Site comercial de barbearia",cat:"websites",desc:"Espaço reservado. Demonstração será adicionada quando os arquivos forem enviados.",status:"dev",date:null,demo:null,featured:false,hue:200}
+];
+
+const CATS = {games:"Jogos",websites:"Sites",systems:"Sistemas"};
+const CAT_DESC = {
+  games:"Jogos 2D, de navegador, quebra-cabeças, ação e aventura e experimentos.",
+  websites:"Sites comerciais, portfólios, landing pages, institucionais e interfaces.",
+  systems:"Sistemas PDV, controle de estoque, dashboards e ferramentas de produtividade."
+};
+const STATUS = {avail:"Disponível",dev:"Em desenvolvimento",upd:"Em atualização"};
+const F = {q:"",cat:"all",st:"all",sort:"recent"};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app = document.getElementById("app");
+
+function card(p){
+  const hasDemo = !!p.demo;
+  const ini = p.name.split(" ").filter(Boolean).map(w => w[0]).slice(0,2).join("").toUpperCase();
+  return `<article class="card">
+    <div class="cover" style="--h:${Number(p.hue)||200}"><span aria-hidden="true">${esc(ini)}</span></div>
+    <div class="body">
+      <div class="meta"><span class="cat">${esc(CATS[p.cat])}</span><span class="st st-${esc(p.status)}">${esc(STATUS[p.status])}</span></div>
+      <h3>${esc(p.name)}</h3>
+      <p>${esc(p.desc)}</p>
+      <div class="acts">
+        ${hasDemo
+          ? `<a class="btn pri" href="#project-${esc(p.id)}">Experimentar</a>`
+          : `<span class="btn dis" aria-disabled="true">Demo em breve</span>`}
+        <a class="btn" href="#project-${esc(p.id)}">Ver detalhes</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+function visible(){
+  let list = PROJECTS.filter(p =>
+    (F.cat === "all" || p.cat === F.cat) &&
+    (F.st === "all" || p.status === F.st) &&
+    (!F.q || (p.name + " " + p.desc).toLowerCase().includes(F.q.toLowerCase()))
+  );
+  if (F.sort === "recent") list.sort((a,b) => (b.date||"").localeCompare(a.date||""));
+  else list.sort((a,b) => a.name.localeCompare(b.name, "pt"));
+  return list;
+}
+
+function drawGrid(){
+  const grid = document.getElementById("grid");
+  if (!grid) return;
+  const list = visible();
+  grid.innerHTML = list.length
+    ? list.map(card).join("")
+    : `<p class="empty-grid">Nenhum projeto encontrado com esses filtros. <button class="btn" id="reset2">Ver todos</button></p>`;
+  document.getElementById("reset2")?.addEventListener("click", resetFilters);
+}
+
+function resetFilters(){
+  Object.assign(F, {q:"", cat:"all", st:"all", sort:"recent"});
+  document.getElementById("q").value = "";
+  document.getElementById("fc").value = "all";
+  document.getElementById("fs").value = "all";
+  document.getElementById("fo").value = "recent";
+  drawGrid();
+}
+
+function home(){
+  const pub = PROJECTS.filter(p => p.status === "avail").length;
+  const featured = PROJECTS.filter(p => p.featured).slice(0,3);
+  return `
+  <section class="hero">
+    <p class="eyebrow">Estúdio independente de software</p>
+    <h1>Ideias transformadas em <span class="grad">experiências digitais</span></h1>
+    <p class="lead">Jogos, sites e sistemas criados pela Deriky Studio, prontos para testar direto no navegador.</p>
+    <div class="acts"><a class="btn pri" href="#all">Explorar projetos</a><a class="btn" href="#systems">Ver sistemas</a></div>
+  </section>
+  <section class="wrap">
+    <div class="stats">
+      <div><b>${PROJECTS.length}</b><span>projetos</span></div>
+      <div><b>${pub}</b><span>publicados</span></div>
+      <div><b>${Object.keys(CATS).length}</b><span>categorias</span></div>
+    </div>
+  </section>
+  <section class="wrap"><h2>Em destaque</h2><div class="grid">${featured.map(card).join("")}</div></section>
+  <section class="wrap"><h2>Categorias</h2><div class="cats">
+    ${Object.entries(CATS).map(([k,v]) => `<a class="catcard" href="#${k}"><h3>${esc(v)}</h3><p>${esc(CAT_DESC[k])}</p></a>`).join("")}
+  </div></section>`;
+}
+
+function listing(cat){
+  F.cat = cat || "all";
+  const title = cat ? CATS[cat] : "Todos os projetos";
+  return `<section class="wrap">
+    <h1>${esc(title)}</h1>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Pesquisar projetos" aria-label="Pesquisar projetos" value="${esc(F.q)}">
+      <select id="fc" aria-label="Categoria">
+        <option value="all">Todas as categorias</option>
+        ${Object.entries(CATS).map(([k,v]) => `<option value="${k}" ${F.cat===k?"selected":""}>${esc(v)}</option>`).join("")}
+      </select>
+      <select id="fs" aria-label="Status">
+        <option value="all">Todos os status</option>
+        ${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${F.st===k?"selected":""}>${esc(v)}</option>`).join("")}
+      </select>
+      <select id="fo" aria-label="Ordenação">
+        <option value="recent">Mais recentes</option>
+        <option value="name">Nome (A-Z)</option>
+      </select>
+      <button class="btn" id="reset">Ver todos</button>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>`;
+}
+
+function bindListing(){
+  document.getElementById("q").addEventListener("input", e => { F.q = e.target.value; drawGrid(); });
+  document.getElementById("fc").addEventListener("change", e => { F.cat = e.target.value; drawGrid(); });
+  document.getElementById("fs").addEventListener("change", e => { F.st = e.target.value; drawGrid(); });
+  document.getElementById("fo").addEventListener("change", e => { F.sort = e.target.value; drawGrid(); });
+  document.getElementById("reset").addEventListener("click", resetFilters);
+  drawGrid();
+}
+
+function detail(id){
+  const p = PROJECTS.find(x => x.id === id);
+  if (!p) return `<section class="wrap"><h1>Projeto não encontrado</h1><a class="btn pri" href="#home">Voltar ao portal</a></section>`;
+  const demoBlock = p.demo
+    ? `<iframe id="demo" src="${esc(p.demo)}" title="Demonstração de ${esc(p.name)}" loading="lazy" allow="fullscreen; gamepad"></iframe>
+       <div class="demoBar">
+         <button class="btn" id="fs">Tela cheia</button>
+         <a class="btn" href="${esc(p.demo)}" target="_blank" rel="noopener">Abrir em nova aba</a>
+         <a class="btn" href="#home">Voltar ao portal</a>
+       </div>`
+    : `<div class="empty"><h2>Demonstração ainda não disponível</h2>
+       <p>Os arquivos deste projeto ainda não foram adicionados ao portal.</p>
+       <a class="btn" href="#home">Voltar ao portal</a></div>`;
+  return `<section class="wrap">
+    <a class="back" href="#${esc(p.cat)}">← Voltar</a>
+    <div class="dhead"><span class="cat">${esc(CATS[p.cat])}</span><span class="st st-${esc(p.status)}">${esc(STATUS[p.status])}</span></div>
+    <h1>${esc(p.name)}</h1>
+    <p class="lead">${esc(p.desc)}</p>
+    <div class="demo">${demoBlock}</div>
+  </section>`;
+}
+
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1)) || "home";
+  window.scrollTo(0, 0);
+  if (h.startsWith("project-")) {
+    app.innerHTML = detail(h.slice(8));
+    const fsBtn = document.getElementById("fs");
+    const frame = document.getElementById("demo");
+    if (fsBtn && frame) fsBtn.addEventListener("click", () => {
+      (frame.requestFullscreen || frame.webkitRequestFullscreen || (() => {})).call(frame);
+    });
+    document.title = "Deriky Studio · " + (PROJECTS.find(x => x.id === h.slice(8))?.name || "Projeto");
+  } else if (h === "home") {
+    app.innerHTML = home();
+    document.title = "Deriky Studio";
+  } else {
+    const cat = CATS[h] ? h : null;
+    app.innerHTML = listing(cat);
+    bindListing();
+    document.title = "Deriky Studio · " + (cat ? CATS[cat] : "Todos os projetos");
+  }
+}
+
+window.addEventListener("hashchange", route);
+if (!location.hash) location.hash = "#home";
+route();
+</script>
+</body>
+</html>
